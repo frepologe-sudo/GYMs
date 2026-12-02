@@ -916,6 +916,8 @@ button.rld{background:linear-gradient(135deg,#b4232a,#7f1d1d)!important}
 .syck{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--mut);margin:12px 0 4px;text-transform:none;letter-spacing:0;font-weight:500}.syck input{flex:0 0 auto;width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}.sym{min-height:18px;color:#fca5a5}
 
 #lk{position:fixed;inset:0;z-index:99999;background:var(--bg,#0b0b0f);display:flex;align-items:center;justify-content:center;padding:24px}.lkw{width:100%;max-width:340px;text-align:center}.lkw input{width:100%;text-align:center;font-size:24px;letter-spacing:8px;margin:12px 0}
+.skx{color:#ef4444;font-weight:900}.cg b.sk,#ds .dc.sk,.hm i.sk{position:relative}.cg b.sk::before,#ds .dc.sk::before{content:'✚';position:absolute;top:0;right:2px;font-size:10px;line-height:1;color:#ef4444;font-weight:900;z-index:2}.hm i.sk{background:#ef4444!important;opacity:.85}.sklg{margin-top:6px}.skc .b{background:#ef4444;color:#fff}
+.abb{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:var(--r-pill);font-size:11px;font-style:normal;font-weight:700;color:#fbbf24;background:rgba(251,191,36,.14);border:1px dashed rgba(251,191,36,.6);vertical-align:middle}.abx{border-style:dashed!important}.cg b.abd,#ds .dc.abd{position:relative}.cg b.abd::after,#ds .dc.abd::after{content:'';position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#fbbf24}
 </style><style id="neonst">/* ===== Glas + Neon Finish ===== */
 body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(60px);opacity:.55}
 body::before{width:300px;height:300px;right:-90px;top:12%;background:radial-gradient(circle,rgba(var(--ar),.5),transparent 70%);animation:nOrb 14s ease-in-out infinite alternate}
@@ -3398,6 +3400,34 @@ setInterval(function(){if(Date.now()-SW.t>3000)swClean()},1000);
 
 /* Hevy-Workouts werden nicht mehr importiert */
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="impw"]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();toast('Der Workout-Import aus Hevy ist abgeschaltet')},true);
+
+/* Krankheit: rotes Kreuz in Kalender/Datumsleiste/Heatmap + Karte auf der Startseite */
+function skArr(){return Array.isArray(S.sk)?S.sk:[]}
+function skDay(k){var td=lYmd(new Date()),r=false;skArr().forEach(function(j){if(k>=j.d&&k<=(j.e||td))r=true});return r}
+function skOpen(){var a=skArr();for(var i=a.length-1;i>=0;i--)if(!a[i].e)return a[i];return null}
+function skCard(){var o=skOpen(),td=lYmd(new Date());if(o){var n=Math.floor((new Date(td+'T12:00:00')-new Date(o.d+'T12:00:00'))/864e5)+1;return'<div class="c skc" id="skc"><div class="lb"><span class="skx">✚</span> Krank</div><div class="m">Seit '+n+(n===1?' Tag':' Tagen')+' als krank markiert. Gute Besserung – Erholung geht vor, steig erst wieder ein, wenn du dich fit fühlst.</div><div class="r"><button class="b" data-a="skh">Wieder gesund</button></div></div>'}
+return'<div class="c skc" id="skc"><div class="r" style="margin:0"><button class="o" data-a="sks"><span class="skx">✚</span> Krank melden</button></div></div>'}
+function skMark(){try{var a=skArr();if(!a.length)return;document.querySelectorAll('.cg b[data-d],#ds .dc[data-d],.hm i[data-d]').forEach(function(b){if(skDay(b.getAttribute('data-d')))b.classList.add('sk')});if(V.s==='v'){var cg=document.querySelector('.cg');if(cg&&!document.querySelector('.sklg')&&cg.parentNode&&document.querySelector('.cg b.sk,#ds .dc.sk'))cg.parentNode.insertAdjacentHTML('beforeend','<div class="m sklg"><span class="skx">✚</span> Krank</div>')}}catch(e){}}
+function skHome(){try{var mn=document.getElementById('main');if(!mn||V.s!=='h'||document.getElementById('skc'))return;if(!skArr().length&&S.skh===1)return;mn.insertAdjacentHTML('afterbegin',skCard())}catch(e){}}
+var skR=render;render=function(){var r=skR.apply(this,arguments);skHome();skMark();return r};
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="sks"],[data-a="skh"]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();var td=lYmd(new Date());S.sk=skArr();
+if(b.getAttribute('data-a')==='sks'){if(!skOpen())S.sk.push({d:td});save();toast('Gute Besserung ✚')}else{var o=skOpen();if(o){o.e=td;save();toast('Schön, dass du wieder fit bist')}}
+render()},true);
+
+/* Training abbrechen: Grund (krank/verletzt/sonstiges), eigene Kennzeichnung */
+var ABL={k:'krank',v:'verletzt',o:'vorzeitig'};
+function abSheet(){ovShow('<div class="mrh"><div class="mrt"><h2>Training abbrechen</h2><span>Warum hörst du auf?</span></div><button class="mrx" data-a="mrx">×</button></div><div class="c"><div class="m">Abgehakte Sätze bleiben gespeichert und werden als „abgebrochen“ gekennzeichnet.</div><div class="r"><button class="b" data-a="abr" data-r="k"><span class="skx">✚</span> Krank</button><button class="b" data-a="abr" data-r="v">Verletzt</button></div><div class="r"><button class="o" data-a="abr" data-r="o">Anderer Grund (nicht fit, keine Zeit)</button></div><div class="r"><button class="o" data-a="abr" data-r="x">Verwerfen (nichts speichern)</button></div></div>')}
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="cancel"],[data-a="abr"]');if(!b||!S.active)return;var a=b.getAttribute('data-a');e.stopImmediatePropagation();e.preventDefault();
+if(a==='cancel'){abSheet();return}
+var r=b.getAttribute('data-r'),A=S.active,c=document.querySelector('#mrv [data-a="mrx"]');if(c)c.click();
+if(r==='x'){S.active=null;save();stack=[];V={s:'t'};render();return}
+var done=0;A.ex.forEach(function(x){x.s.forEach(function(s){if(s[2]&&s[0]!==''&&s[1]!=='')done++})});
+S.ab=Array.isArray(S.ab)?S.ab:[];var rec={id:'ab'+Date.now(),d:today(),p:A.p,r:r,s:done,t:A.t};
+if(done>0){var t0=A.t,n0=S.w.length;var en=document.querySelector('#main [data-a="end"]');if(en){setTimeout(function(){en.click();setTimeout(function(){var w=S.w.filter(function(x){return x.t===t0})[0];if(w){w.ab=r;rec.w=w.id}S.ab.push(rec);save();render()},120)},350)}}
+else{S.ab.push(rec);S.active=null;save();stack=[];V={s:'h'};render();toast('Abbruch vermerkt ('+ABL[r]+')')}
+},true);
+function abMark(){try{var ws={};S.w.forEach(function(w){if(w.ab)ws[w.id]=w.ab});document.querySelectorAll('[data-a="open"][data-id]').forEach(function(el){var r=ws[el.getAttribute('data-id')];if(!r||el.querySelector('.abb'))return;el.classList.add('abx');var n=el.querySelector('.n');if(n)n.insertAdjacentHTML('beforeend','<em class="abb">Abgebrochen · '+ABL[r]+'</em>')});if(Array.isArray(S.ab)&&S.ab.length){var dd={};S.ab.forEach(function(x){dd[x.d]=1});document.querySelectorAll('.cg b[data-d],#ds .dc[data-d]').forEach(function(b){if(dd[b.getAttribute('data-d')])b.classList.add('abd')})}}catch(e){}}
+var abR=render;render=function(){var r=abR.apply(this,arguments);abMark();return r};
 
 render()})();
 </script><script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}</script></body></html>
